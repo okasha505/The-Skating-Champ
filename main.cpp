@@ -1,4 +1,3 @@
-
 #include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
 #include <iostream>
@@ -283,7 +282,9 @@ int main() {
     float moveSpeed = 360.f;
     float baseScrollSpeed = 200.f;
     float scrollSpeed = 200.f;
-    const float maxSpeed = 400.f;
+    const float maxSpeed = 600.f;          // CHANGED (was 400.f)
+    const float startSpeed = 200.f;        // ADDED: speed when the score is 0
+    const float speedPerPoint = 0.8f;      // ADDED: extra speed for every 1 point
 
     float velocityY = 0.f;
     const float gravity = 1150.f;
@@ -473,6 +474,10 @@ int main() {
         }
         // 10. Active Gameplay Updates
         if (currentState == GameState::Playing) {
+            baseScrollSpeed = startSpeed + score * speedPerPoint;          // ADDED: speed follows the score
+            if (baseScrollSpeed > maxSpeed) baseScrollSpeed = maxSpeed;    // ADDED: never go past the top speed
+            moveSpeed = 360.f + (baseScrollSpeed - startSpeed) * 0.5f;     // ADDED: skater also moves faster
+
             if (invincibleTimer > 0.f) invincibleTimer -= dt;
             if (boostTimer > 0.f) {
                 boostTimer -= dt;
@@ -595,7 +600,7 @@ int main() {
             if (coneSprite.getPosition().x < -100.f) {
                 coneSprite.setPosition({ 920.f + static_cast<float>(rand() % 220), 465.f });
                 score += 10;
-                if (baseScrollSpeed < maxSpeed) baseScrollSpeed += 4.f;
+                // DELETED: the old line "if (baseScrollSpeed < maxSpeed) baseScrollSpeed += 4.f;" was here
                 scoreText.setString("Score: " + to_string(score));
                 popups.emplace_back(font, "+10", pos + sf::Vector2f(0.f, -55.f), sf::Color::White);
             }
